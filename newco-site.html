@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewCo — AI Literacy for Business</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{overflow-x:hidden}
+:root{
+  --navy:#1a2332;--navy-mid:#243044;--navy-light:#2d3d54;
+  --copper:#c97d3e;--copper-light:#e09650;--copper-hover:#d68a3a;
+  --cream:#faf8f5;--cream-dark:#f0ece6;--white:#fff;
+  --text:#2a2a2a;--text-mid:#5a5a5a;--text-light:#8a8a8a;
+  --border:#e4dfd8;--success:#3a8a5c;
+  --f-d:'Cormorant Garamond',Georgia,serif;
+  --f-b:'Outfit',system-ui,sans-serif;
+  --f-m:'JetBrains Mono',monospace;
+}
+body{font-family:var(--f-b);color:var(--text);background:var(--cream);line-height:1.6}
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;transition:all 0.4s}
+.nav.scrolled{background:rgba(26,35,50,0.97);backdrop-filter:blur(12px);box-shadow:0 1px 20px rgba(0,0,0,0.15)}
+.nav:not(.scrolled){background:transparent}
+.nav-in{max-width:1140px;margin:0 auto;padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:72px}
+.nav-logo{font-family:var(--f-d);font-size:26px;font-weight:700;color:white;cursor:pointer;letter-spacing:-0.02em}
+.nav-logo:hover{opacity:0.85}
+.nav-logo em{color:var(--copper-light);font-style:italic}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nl{padding:8px 18px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.7);background:none;border:none;cursor:pointer;border-radius:8px;transition:all 0.2s;font-family:var(--f-b)}
+.nl:hover{color:white;background:rgba(255,255,255,0.08)}
+.nl.active{color:white;background:rgba(255,255,255,0.12)}
+.nl.cta{background:var(--copper);color:white;font-weight:600;margin-left:8px}
+.nl.cta:hover{background:var(--copper-hover)}
+.hamburger{display:none;background:none;border:none;cursor:pointer;width:36px;height:36px;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.hamburger span{display:block;width:22px;height:2px;background:white;transition:all 0.3s;border-radius:2px}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mob-menu{display:none;position:fixed;top:72px;left:0;right:0;background:rgba(26,35,50,0.98);backdrop-filter:blur(16px);padding:16px 20px 24px;flex-direction:column;gap:4px;animation:msl 0.3s ease}
+.mob-menu.open{display:flex}
+.mob-menu .nl{padding:14px 16px;font-size:16px;width:100%;text-align:left;border-radius:10px}
+.mob-menu .nl.cta{text-align:center;margin-left:0;margin-top:8px}
+@keyframes msl{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:768px){.nav-links{display:none}.hamburger{display:flex}.nav-in{padding:0 20px}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal.vis{opacity:1;transform:translateY(0)}
+.container{max-width:1140px;margin:0 auto;padding:0 40px}
+@media(max-width:768px){.container{padding:0 20px}}
+.section{padding:100px 0}
+.section-dark{background:var(--navy);color:white}
+.section-alt{background:var(--cream-dark)}
+.eyebrow{font-family:var(--f-m);font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:var(--copper);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.eline{width:24px;height:1px;background:var(--copper);display:inline-block}
+.sh{font-family:var(--f-d);font-size:clamp(28px,3.5vw,44px);line-height:1.15;font-weight:600;letter-spacing:-0.01em;margin-bottom:16px;color:var(--navy)}
+.ssub{font-size:17px;color:var(--text-mid);line-height:1.7;max-width:560px;margin-bottom:48px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:16px 32px;border-radius:10px;font-family:var(--f-b);font-size:15px;font-weight:600;cursor:pointer;transition:all 0.25s;border:none;text-decoration:none}
+.btn-copper{background:var(--copper);color:white;box-shadow:0 4px 20px rgba(201,125,62,0.3)}
+.btn-copper:hover{background:var(--copper-hover);transform:translateY(-2px);box-shadow:0 6px 28px rgba(201,125,62,0.4)}
+.btn-outline{background:transparent;color:rgba(255,255,255,0.85);border:1.5px solid rgba(255,255,255,0.25)}
+.btn-outline:hover{border-color:rgba(255,255,255,0.5);color:white;background:rgba(255,255,255,0.05)}
+.btn-dark{background:var(--navy);color:white;box-shadow:0 4px 20px rgba(0,0,0,0.12)}
+.btn-dark:hover{background:var(--navy-mid);transform:translateY(-2px)}
+.btn-lg{padding:18px 40px;font-size:16px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(165deg,var(--navy) 0%,var(--navy-mid) 40%,#1e3448 100%);padding:160px 0 120px;min-height:92vh;display:flex;align-items:center}
+.hero-bg{position:absolute;border-radius:50%;pointer-events:none}
+.hero-bg.o1{top:-20%;right:-10%;width:700px;height:700px;background:radial-gradient(circle,rgba(201,125,62,0.1) 0%,transparent 65%)}
+.hero-bg.o2{bottom:-30%;left:-15%;width:500px;height:500px;background:radial-gradient(circle,rgba(100,140,180,0.08) 0%,transparent 60%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse at 60% 40%,black 30%,transparent 70%)}
+.hero-inner{position:relative;z-index:2}
+.hero-content{max-width:680px}
+.hero-h1{font-family:var(--f-d);font-size:clamp(38px,5vw,68px);color:white;line-height:1.1;font-weight:600;margin-bottom:24px;letter-spacing:-0.02em}
+.hero-h1 em{font-style:italic;color:var(--copper-light)}
+.hero-sub{font-size:18px;color:rgba(255,255,255,0.6);max-width:520px;line-height:1.7;margin-bottom:40px;font-weight:300}
+.hero-ctas{display:flex;gap:16px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:48px;margin-top:64px;padding-top:40px;border-top:1px solid rgba(255,255,255,0.08)}
+.hstat-n{font-family:var(--f-d);font-size:36px;font-weight:600;color:var(--copper-light);line-height:1}
+.hstat-l{font-size:13px;color:rgba(255,255,255,0.4);margin-top:6px}
+.anim{opacity:0;transform:translateY(24px);animation:hfu 0.8s ease forwards}
+.a1{animation-delay:0.2s}.a2{animation-delay:0.4s}.a3{animation-delay:0.6s}.a4{animation-delay:0.8s}.a5{animation-delay:1s}
+@keyframes hfu{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:768px){.hero{padding:130px 0 80px;min-height:auto}.hero-ctas{flex-direction:column}.hero-ctas .btn{justify-content:center}.hero-stats{gap:28px;flex-wrap:wrap}}
+.page-hero{background:linear-gradient(165deg,var(--navy),var(--navy-mid));padding:150px 0 80px;color:white}
+.page-h1{font-family:var(--f-d);font-size:clamp(32px,4vw,52px);color:white;line-height:1.12;font-weight:600;margin-bottom:16px;max-width:600px}
+.page-sub{font-size:18px;color:rgba(255,255,255,0.6);max-width:520px;line-height:1.7;font-weight:300}
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.vcard{background:white;border-radius:14px;padding:36px 30px;border:1px solid var(--border);transition:all 0.3s;position:relative;overflow:hidden}
+.vcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--copper);transform:scaleX(0);transition:transform 0.3s;transform-origin:left}
+.vcard:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.06);border-color:var(--copper)}
+.vcard:hover::before{transform:scaleX(1)}
+.vicon{font-size:32px;display:block;margin-bottom:18px}
+.vtitle{font-family:var(--f-d);font-size:22px;font-weight:600;color:var(--navy);margin-bottom:10px}
+.vdesc{font-size:15px;color:var(--text-mid);line-height:1.7}
+@media(max-width:900px){.vgrid{grid-template-columns:1fr}}
+.dgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.dcard{background:white;border-radius:14px;padding:36px 30px;border:1px solid var(--border);transition:all 0.3s;position:relative}
+.dcard:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,0.06)}
+.dcard-tag{font-family:var(--f-m);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--copper);margin-bottom:14px;font-weight:500}
+.dcard-icon{font-size:28px;display:block;margin-bottom:12px}
+.dcard-title{font-family:var(--f-d);font-size:22px;font-weight:600;color:var(--navy);margin-bottom:8px}
+.dcard-desc{font-size:15px;color:var(--text-mid);line-height:1.7}
+@media(max-width:768px){.dgrid{grid-template-columns:1fr}}
+.task-split{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.task-grid{display:flex;flex-direction:column;gap:20px}
+.task-item{display:flex;gap:18px;align-items:flex-start}
+.task-letter{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--navy-mid));color:var(--copper-light);display:flex;align-items:center;justify-content:center;font-family:var(--f-d);font-size:28px;font-weight:700;flex-shrink:0}
+.task-word{font-family:var(--f-d);font-size:20px;font-weight:600;color:var(--navy);margin-bottom:2px}
+.task-desc{font-size:14px;color:var(--text-mid);line-height:1.5}
+@media(max-width:768px){.task-split{grid-template-columns:1fr;gap:40px}}
+.ind-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ind-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:24px;display:flex;align-items:center;gap:14px;transition:all 0.3s}
+.ind-card:hover{background:rgba(255,255,255,0.08);border-color:var(--copper);transform:translateY(-2px)}
+.ind-icon{font-size:28px}
+.ind-name{font-size:16px;font-weight:600;color:white}
+@media(max-width:768px){.ind-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.ind-grid{grid-template-columns:1fr}}
+.cta-section{background:linear-gradient(135deg,var(--cream-dark),#e8e2da);border-top:1px solid var(--border)}
+.tier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.tcard{background:white;border-radius:16px;padding:40px 32px;border:1px solid var(--border);display:flex;flex-direction:column;transition:all 0.3s;position:relative}
+.tcard-pop{border:2px solid var(--copper);box-shadow:0 8px 40px rgba(201,125,62,0.1)}
+.tcard-badge{position:absolute;top:-13px;right:24px;background:var(--copper);color:white;font-size:11px;font-weight:600;padding:5px 14px;border-radius:6px;font-family:var(--f-m);letter-spacing:0.06em;text-transform:uppercase}
+.tcard:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.08)}
+.tcard-name{font-family:var(--f-d);font-size:26px;font-weight:600;color:var(--navy);margin-bottom:6px}
+.tcard-meta{font-family:var(--f-m);font-size:12px;color:var(--text-light);margin-bottom:16px;letter-spacing:0.02em}
+.tcard-desc{font-size:15px;color:var(--text-mid);line-height:1.7;margin-bottom:20px}
+.tcard-divider{height:1px;background:var(--border);margin-bottom:20px}
+.tcard-list{list-style:none;margin-bottom:28px;flex:1}
+.tcard-list li{font-size:14px;color:var(--text);padding:6px 0;display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.tcard-check{color:var(--success);font-weight:700;flex-shrink:0;margin-top:1px}
+.tcard-btn{width:100%;justify-content:center}
+@media(max-width:900px){.tier-grid{grid-template-columns:1fr}}
+.proc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:48px}
+.proc-num{font-family:var(--f-d);font-size:40px;font-weight:600;color:var(--copper);margin-bottom:12px;line-height:1}
+.proc-title{font-family:var(--f-d);font-size:22px;font-weight:600;color:var(--navy);margin-bottom:8px}
+.proc-desc{font-size:14px;color:var(--text-mid);line-height:1.65}
+@media(max-width:768px){.proc-grid{grid-template-columns:1fr 1fr;gap:24px}}
+@media(max-width:500px){.proc-grid{grid-template-columns:1fr}}
+.story-block{max-width:680px;margin-top:32px}
+.story-block p{font-size:17px;line-height:1.8;color:var(--text);margin-bottom:20px}
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.team-card{background:white;border-radius:14px;padding:36px 28px;border:1px solid var(--border);text-align:center;transition:all 0.3s}
+.team-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,0.06)}
+.team-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--navy-mid));color:var(--copper-light);display:flex;align-items:center;justify-content:center;font-family:var(--f-d);font-size:30px;font-weight:600;margin:0 auto 18px}
+.team-name{font-family:var(--f-d);font-size:24px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.team-role{font-family:var(--f-m);font-size:11px;letter-spacing:0.06em;color:var(--copper);margin-bottom:14px;text-transform:uppercase}
+.team-desc{font-size:14px;color:var(--text-mid);line-height:1.65;margin-bottom:18px;text-align:left}
+.team-skills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.team-skill{font-size:11px;font-weight:500;padding:4px 10px;border-radius:6px;background:var(--cream);color:var(--text-mid);font-family:var(--f-m)}
+@media(max-width:900px){.team-grid{grid-template-columns:1fr}}
+.diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+.diff-item{margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--border)}
+.diff-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.diff-title{font-family:var(--f-d);font-size:20px;font-weight:600;color:var(--navy);margin-bottom:6px}
+.diff-desc{font-size:15px;color:var(--text-mid);line-height:1.65}
+@media(max-width:768px){.diff-grid{grid-template-columns:1fr;gap:32px}}
+.contact-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:60px;align-items:start}
+.cform{background:white;border-radius:16px;padding:40px;border:1px solid var(--border);box-shadow:0 4px 24px rgba(0,0,0,0.04)}
+.cform-heading{font-family:var(--f-d);font-size:26px;font-weight:600;color:var(--navy);margin-bottom:28px}
+.cfield{margin-bottom:20px}
+.cfield-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.clabel{display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;letter-spacing:0.02em}
+.cinput{width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:10px;font-family:var(--f-b);font-size:15px;color:var(--text);background:var(--cream);transition:border-color 0.2s;outline:none}
+.cinput:focus{border-color:var(--copper)}
+.ctextarea{resize:vertical;min-height:100px}
+.csent{text-align:center;padding:60px 40px}
+.cinfo-block{margin-bottom:36px}
+.cinfo-title{font-family:var(--f-d);font-size:20px;font-weight:600;color:var(--navy);margin-bottom:10px}
+.cinfo-text{font-size:15px;color:var(--text-mid);line-height:1.6}
+.cinfo-steps{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.cinfo-step{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text-mid)}
+.cinfo-dot{width:8px;height:8px;border-radius:50%;background:var(--copper);flex-shrink:0}
+@media(max-width:768px){.contact-grid{grid-template-columns:1fr}.cfield-row{grid-template-columns:1fr}}
+.footer{background:var(--navy);color:rgba(255,255,255,0.5);padding:60px 0 40px;border-top:1px solid rgba(255,255,255,0.05)}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px;margin-bottom:40px}
+.footer-brand{font-family:var(--f-d);font-size:24px;font-weight:700;color:white;margin-bottom:12px}
+.footer-brand em{color:var(--copper-light);font-style:italic}
+.footer-desc{font-size:14px;line-height:1.65;max-width:320px}
+.footer-heading{font-size:13px;font-weight:600;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:16px;font-family:var(--f-m)}
+.footer-link{display:block;font-size:14px;color:rgba(255,255,255,0.5);padding:4px 0;cursor:pointer;transition:color 0.2s;background:none;border:none;font-family:var(--f-b);text-align:left}
+.footer-link:hover{color:var(--copper-light)}
+.footer-divider{height:1px;background:rgba(255,255,255,0.06);margin-bottom:24px}
+.footer-bottom{display:flex;justify-content:space-between;font-size:12px}
+@media(max-width:768px){.footer-grid{grid-template-columns:1fr}.footer-bottom{flex-direction:column;gap:8px}}
+.lava-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;position:relative;min-height:560px;overflow:hidden;background:linear-gradient(180deg,#0a1118,#111d28,#0a1118);border-radius:20px;margin-top:32px}
+.lava-box{position:relative;width:400px;height:400px}
+.lava-svg{width:100%;height:100%;overflow:visible}
+.lava-pips{display:flex;gap:12px;margin-top:44px;align-items:center}
+.lava-pip{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.1);transition:all 0.6s}
+.lava-pip.r{background:var(--pc,white)}
+.lava-pip.c{background:var(--pc,white);box-shadow:0 0 14px var(--pg,rgba(255,255,255,0.4));transform:scale(1.4)}
+.lava-pip-l{width:28px;height:1px;background:rgba(255,255,255,0.06);transition:background 0.6s}
+.lava-pip-l.r{background:rgba(255,255,255,0.2)}
+.lava-p{position:absolute;border-radius:50%;pointer-events:none;opacity:0}
+.lava-p.vis{animation:pf var(--d,4s) ease-in-out infinite}
+@keyframes pf{0%,100%{transform:translateY(0) scale(1);opacity:0.2}50%{transform:translateY(-24px) scale(1.1);opacity:0.45}}
+.lava-ring{position:absolute;top:50%;left:50%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;border:1px solid rgba(255,255,255,0.02);transition:border-color 1s}
+.lava-ring.on{border-color:rgba(255,255,255,0.05)}
+@media(max-width:500px){.lava-box{width:300px;height:300px}.lava-wrap{min-height:480px;padding:48px 16px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback, Fragment } = React;
+
+const B = {
+  name: "NewCo",
+  tagline: "AI Literacy for the Businesses That Build America",
+  phone: "(555) 000-0000",
+  email: "hello@newco.ai",
+  location: "Pennsylvania",
+};
+
+// LAVA BRAIN
+const STAGES = [
+  { label: "Play", color: "#4a9ead", glow: "rgba(74,158,173,0.35)" },
+  { label: "Explore", color: "#7b5ea7", glow: "rgba(123,94,167,0.35)" },
+  { label: "Identify", color: "#c45a7b", glow: "rgba(196,90,123,0.35)" },
+  { label: "Partner", color: "#d4853e", glow: "rgba(212,133,62,0.35)" },
+  { label: "Think with AI", color: "#b5d232", glow: "rgba(181,210,50,0.45)", final: true },
+];
+const STAGE_DUR = 2600, FINAL_HOLD = 3200;
+
+function blobPath(cx,cy,baseR,points,seed,wobble){
+  const pts=[];
+  for(let i=0;i<points;i++){const a=(i/points)*Math.PI*2;const r=baseR+Math.sin(a*3+seed)*wobble*0.4+Math.cos(a*2+seed*1.7)*wobble*0.3+Math.sin(a*5+seed*0.5)*wobble*0.15;pts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r})}
+  let d="";for(let i=0;i<pts.length;i++){const p0=pts[(i-1+pts.length)%pts.length],p1=pts[i],p2=pts[(i+1)%pts.length],p3=pts[(i+2)%pts.length];if(i===0)d+=`M ${p1.x} ${p1.y} `;d+=`C ${p1.x+(p2.x-p0.x)/5} ${p1.y+(p2.y-p0.y)/5}, ${p2.x-(p3.x-p1.x)/5} ${p2.y-(p3.y-p1.y)/5}, ${p2.x} ${p2.y} `}
+  return d+"Z";
+}
+
+function LavaBrain(){
+  const[hasTriggered,setHasTriggered]=useState(false);const[cs,setCs]=useState(-1);const[seed,setSeed]=useState(0);const[tOp,setTOp]=useState(0);const cRef=useRef(null);const sRef=useRef(0);
+  useEffect(()=>{const el=cRef.current;if(!el)return;const obs=new IntersectionObserver(([e])=>{if(e.isIntersecting&&!hasTriggered)setHasTriggered(true)},{threshold:0.3});obs.observe(el);return()=>obs.disconnect()},[hasTriggered]);
+  useEffect(()=>{let r=true;const tick=()=>{if(!r)return;sRef.current+=0.01;setSeed(sRef.current);requestAnimationFrame(tick)};requestAnimationFrame(tick);return()=>{r=false}},[]);
+  useEffect(()=>{if(!hasTriggered)return;let t=[];const run=()=>{t.forEach(clearTimeout);t=[];STAGES.forEach((_,i)=>{t.push(setTimeout(()=>{setCs(i);setTOp(0);t.push(setTimeout(()=>setTOp(1),120));if(i<STAGES.length-1)t.push(setTimeout(()=>setTOp(0),STAGE_DUR-500))},i*STAGE_DUR+500))});const total=STAGES.length*STAGE_DUR+FINAL_HOLD;t.push(setTimeout(()=>setTOp(0),total-600));t.push(setTimeout(()=>{setCs(-1);setTOp(0);t.push(setTimeout(run,800))},total))};run();return()=>t.forEach(clearTimeout)},[hasTriggered]);
+  const stage=cs>=0?STAGES[cs]:null,ac=stage?stage.color:"#3a5a6a",ag=stage?stage.glow:"rgba(58,90,106,0.15)",gf=cs>=0?(cs+1):0.5;
+  const mb=blobPath(200,200,100+gf*8,8,seed,28+gf*3),ob=blobPath(200,200,125+gf*7,9,seed*0.7+5,22),ib=blobPath(200,200,60+gf*6,7,seed*1.3+2,18);
+  const s1=blobPath(200+Math.sin(seed*0.8)*95,200+Math.cos(seed*0.6)*85,16,6,seed*2,7);
+  const s2=blobPath(200+Math.cos(seed*0.5)*105,200+Math.sin(seed*0.9)*75,12,6,seed*1.5+3,5);
+  const s3=blobPath(200+Math.sin(seed*0.7+2)*80,200+Math.cos(seed*0.4+1)*100,9,5,seed*2.2+1,4);
+  const tx=200+Math.sin(seed*0.6)*7,ty=200+Math.cos(seed*0.5)*6,tr=Math.sin(seed*0.4)*2.5,ts=1+Math.sin(seed*0.7)*0.025;
+  const isFin=stage&&stage.final,lt=stage?stage.label:"";
+  return(
+    <div ref={cRef} className="lava-wrap">
+      {[...Array(10)].map((_,i)=><div key={i} className={`lava-p ${hasTriggered?'vis':''}`} style={{width:2+Math.random()*4,height:2+Math.random()*4,left:`${10+Math.random()*80}%`,top:`${10+Math.random()*68}%`,background:ac,animationDelay:`${i*0.4}s`,'--d':`${3+Math.random()*3}s`}} />)}
+      <div className="lava-box">
+        <div className={`lava-ring ${cs>=0?'on':''}`} />
+        <svg className="lava-svg" viewBox="0 0 400 400" style={{opacity:hasTriggered?1:0.25,transition:'opacity 1.2s'}}>
+          <defs>
+            <radialGradient id="lbg" cx="38%" cy="34%" r="62%"><stop offset="0%" style={{stopColor:ac,stopOpacity:0.92,transition:'stop-color 1s'}} /><stop offset="80%" style={{stopColor:ac,stopOpacity:0.35,transition:'stop-color 1s'}} /><stop offset="100%" style={{stopColor:ac,stopOpacity:0.08,transition:'stop-color 1s'}} /></radialGradient>
+            <radialGradient id="lig" cx="45%" cy="40%" r="50%"><stop offset="0%" stopColor="white" stopOpacity="0.16" /><stop offset="100%" style={{stopColor:ac,stopOpacity:0.4,transition:'stop-color 1s'}} /></radialGradient>
+            <radialGradient id="log" cx="50%" cy="50%" r="55%"><stop offset="0%" style={{stopColor:ac,stopOpacity:0.1,transition:'stop-color 1s'}} /><stop offset="100%" style={{stopColor:ac,stopOpacity:0.01,transition:'stop-color 1s'}} /></radialGradient>
+            <filter id="lgl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="9" /></filter>
+            <filter id="lsg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="22" /></filter>
+            <clipPath id="lmc"><path d={mb} /></clipPath>
+          </defs>
+          <path d={ob} fill={ag} filter="url(#lsg)" style={{transition:'fill 1s'}} />
+          <path d={ob} fill="url(#log)" />
+          <path d={mb} fill="url(#lbg)" filter="url(#lgl)" style={{transition:'fill 1s'}} />
+          <path d={mb} fill="url(#lbg)" style={{transition:'fill 1s'}} />
+          <path d={ib} fill="url(#lig)" style={{opacity:0.5}} />
+          <ellipse cx={170+Math.sin(seed*0.5)*9} cy={160+Math.cos(seed*0.4)*7} rx={24} ry={15} fill="white" opacity={0.065+Math.sin(seed)*0.02} />
+          {cs>=1&&<path d={s1} fill={ac} opacity={0.4} style={{transition:'fill 1s,opacity 0.6s'}} />}
+          {cs>=2&&<path d={s2} fill={ac} opacity={0.3} style={{transition:'fill 1s,opacity 0.6s'}} />}
+          {cs>=3&&<path d={s3} fill={ac} opacity={0.25} style={{transition:'fill 1s,opacity 0.6s'}} />}
+          <g clipPath="url(#lmc)">
+            <text x={tx} y={ty+3} textAnchor="middle" dominantBaseline="central" fontSize={isFin?36:40} fill={ac} opacity={tOp*0.7} style={{fontFamily:"'Cormorant Garamond',Georgia,serif",fontWeight:600,fontStyle:'italic',filter:'blur(8px)',transition:'opacity 0.6s,fill 1s'}} transform={`rotate(${tr},${tx},${ty}) scale(${ts})`}>{lt}</text>
+            <text x={tx} y={ty} textAnchor="middle" dominantBaseline="central" fontSize={isFin?36:40} fill="white" opacity={tOp*0.25} style={{fontFamily:"'Cormorant Garamond',Georgia,serif",fontWeight:600,fontStyle:'italic',filter:'blur(5px)',transition:'opacity 0.6s'}} transform={`rotate(${tr},${tx},${ty}) scale(${ts*1.02})`}>{lt}</text>
+            <text x={tx} y={ty} textAnchor="middle" dominantBaseline="central" fontSize={isFin?36:40} fill="white" opacity={tOp} style={{fontFamily:"'Cormorant Garamond',Georgia,serif",fontWeight:600,fontStyle:'italic',transition:'opacity 0.6s'}} transform={`rotate(${tr},${tx},${ty}) scale(${ts})`}>{lt}</text>
+          </g>
+        </svg>
+      </div>
+      <div className="lava-pips">
+        {STAGES.map((s,i)=><Fragment key={s.label}>{i>0&&<div className={`lava-pip-l ${cs>=i?'r':''}`} />}<div className={`lava-pip ${cs>=i?'r':''} ${cs===i?'c':''}`} style={{'--pc':s.color,'--pg':s.glow}} /></Fragment>)}
+      </div>
+    </div>
+  );
+}
+
+// REVEAL
+function Reveal({children,className="",delay=0}){
+  const ref=useRef(null);const[vis,setVis]=useState(false);
+  useEffect(()=>{const el=ref.current;if(!el)return;const obs=new IntersectionObserver(([e])=>{if(e.isIntersecting){setVis(true);obs.disconnect()}},{threshold:0.15});obs.observe(el);return()=>obs.disconnect()},[]);
+  return <div ref={ref} className={`reveal ${vis?'vis':''} ${className}`} style={{transitionDelay:`${delay}ms`}}>{children}</div>;
+}
+
+// PAGES
+function HomePage({nav}){
+  return(
+    <>
+      <section className="hero">
+        <div className="hero-bg o1" /><div className="hero-bg o2" /><div className="hero-grid" />
+        <div className="container hero-inner">
+          <div className="hero-content">
+            <div className="eyebrow anim a1"><span className="eline" />AI Literacy &amp; Training</div>
+            <h1 className="hero-h1 anim a2">Your team doesn't need <em>more AI tools.</em> They need to <em>think</em> with AI.</h1>
+            <p className="hero-sub anim a3">We train small and mid-size businesses to move beyond basic prompts and turn AI into a genuine strategic advantage. Practical skills. Measurable results. No hype.</p>
+            <div className="hero-ctas anim a4">
+              <button className="btn btn-copper" onClick={()=>nav('contact')}>Book a Free Consultation</button>
+              <button className="btn btn-outline" onClick={()=>nav('services')}>See Our Programs</button>
+            </div>
+            <div className="hero-stats anim a5">
+              <div className="hstat"><div className="hstat-n">40-60%</div><div className="hstat-l">Improvement in decision speed</div></div>
+              <div className="hstat"><div className="hstat-n">5+</div><div className="hstat-l">Industries served</div></div>
+              <div className="hstat"><div className="hstat-n">19</div><div className="hstat-l">Training modules available</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="section">
+        <div className="container">
+          <Reveal><div className="eyebrow"><span className="eline" />The Problem</div><h2 className="sh">Most businesses are using AI at 10% of its potential.</h2><p className="ssub">Your team types a question, gets a generic answer, and moves on. That's not AI literacy — that's a search engine with better grammar. The gap between using AI and thinking with AI is where competitive advantage lives.</p></Reveal>
+          <div className="vgrid">
+            {[{icon:"🔁",title:"Copy-Paste Culture",desc:"Teams paste outputs without evaluating, editing, or iterating. The AI does the work — but the work isn't good enough."},{icon:"🎯",title:"No Framework",desc:"Without a structured approach to prompting, every interaction is a coin flip. Some outputs are great, most are mediocre."},{icon:"📊",title:"Zero Measurement",desc:"Nobody's tracking whether AI is actually saving time or improving outcomes. There's no ROI story to tell leadership."}].map((c,i)=>
+              <Reveal key={i} delay={i*120}><div className="vcard"><span className="vicon">{c.icon}</span><h3 className="vtitle">{c.title}</h3><p className="vdesc">{c.desc}</p></div></Reveal>
+            )}
+          </div>
+        </div>
+      </section>
+      <section className="section section-dark">
+        <div className="container">
+          <Reveal><div className="eyebrow"><span className="eline" />Our Methodology</div><h2 className="sh" style={{color:'white'}}>From Curiosity to Mastery</h2><p className="ssub" style={{color:'rgba(255,255,255,0.55)'}}>Our progressive learning model takes your team through five stages — each one building capability, confidence, and measurable business impact.</p></Reveal>
+          <Reveal delay={200}><LavaBrain /></Reveal>
+        </div>
+      </section>
+      <section className="section section-alt">
+        <div className="container">
+          <Reveal><div className="eyebrow"><span className="eline" />What We Deliver</div><h2 className="sh">Training that pays for itself.</h2><p className="ssub">Every program we build connects directly to time saved, quality improved, and revenue influenced. We measure so you never have to wonder if it's working.</p></Reveal>
+          <div className="dgrid">
+            {[{icon:"🎓",title:"AI Literacy Training",desc:"From first prompt to thought partnership. Five progressive levels tailored to your team's starting point and business goals.",tag:"Core Program"},{icon:"🏗️",title:"Workflow Integration",desc:"We identify your highest-impact workflows and embed AI into them. Not theoretical — hands-on, in your actual tools and processes.",tag:"Applied"},{icon:"📈",title:"ROI Measurement",desc:"Kirkpatrick evaluation framework baked into every engagement. You'll know exactly what the training produced.",tag:"Built-In"},{icon:"🤝",title:"Ongoing Advisory",desc:"AI moves fast. We keep your team current with quarterly refreshers, new tool evaluations, and strategic guidance.",tag:"Retainer"}].map((c,i)=>
+              <Reveal key={i} delay={i*100}><div className="dcard"><div className="dcard-tag">{c.tag}</div><span className="dcard-icon">{c.icon}</span><h3 className="dcard-title">{c.title}</h3><p className="dcard-desc">{c.desc}</p></div></Reveal>
+            )}
+          </div>
+          <Reveal delay={400}><div style={{textAlign:'center',marginTop:48}}><button className="btn btn-dark" onClick={()=>nav('services')}>Explore All Programs →</button></div></Reveal>
+        </div>
+      </section>
+      <section className="section">
+        <div className="container">
+          <div className="task-split">
+            <Reveal className="task-left"><div className="eyebrow"><span className="eline" />Our Framework</div><h2 className="sh">The TASK Framework</h2><p className="ssub" style={{marginBottom:24}}>Every effective AI interaction starts with four elements. Master this framework and your outputs improve dramatically — from the very first day.</p><button className="btn btn-copper" onClick={()=>nav('services')}>See It In Action</button></Reveal>
+            <Reveal className="task-right" delay={200}>
+              <div className="task-grid">
+                {[{letter:"T",word:"Task",desc:"Define exactly what you need done"},{letter:"A",word:"Audience",desc:"Specify who will see the output"},{letter:"S",word:"Specifics",desc:"Provide context, details, examples"},{letter:"K",word:"Constraints",desc:"Set boundaries, format, tone"}].map((t,i)=>
+                  <div key={i} className="task-item"><div className="task-letter">{t.letter}</div><div><div className="task-word">{t.word}</div><div className="task-desc">{t.desc}</div></div></div>
+                )}
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+      <section className="section section-dark">
+        <div className="container">
+          <Reveal><div className="eyebrow"><span className="eline" />Who We Serve</div><h2 className="sh" style={{color:'white'}}>Built for the businesses that build communities.</h2><p className="ssub" style={{color:'rgba(255,255,255,0.55)'}}>We specialize in small and mid-size businesses where every efficiency gain matters and every team member counts.</p></Reveal>
+          <div className="ind-grid">
+            {[{icon:"🏭",name:"Manufacturing"},{icon:"🚗",name:"Auto Dealerships"},{icon:"🏠",name:"Real Estate"},{icon:"🏛️",name:"Chamber of Commerce"},{icon:"🔧",name:"Skilled Trades"},{icon:"💼",name:"Professional Services"}].map((ind,i)=>
+              <Reveal key={i} delay={i*80}><div className="ind-card"><span className="ind-icon">{ind.icon}</span><span className="ind-name">{ind.name}</span></div></Reveal>
+            )}
+          </div>
+        </div>
+      </section>
+      <section className="section cta-section">
+        <div className="container" style={{textAlign:'center'}}>
+          <Reveal><h2 className="sh" style={{maxWidth:600,margin:'0 auto 16px'}}>Ready to see what your team can do with AI?</h2><p className="ssub" style={{margin:'0 auto 36px',maxWidth:480}}>Book a free 15-minute consultation. No pitch, no pressure — just a clear-eyed look at where AI can make the biggest impact for your business.</p><button className="btn btn-copper btn-lg" onClick={()=>nav('contact')}>Book Your Free Consultation</button></Reveal>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function ServicesPage({nav}){
+  return(
+    <>
+      <section className="page-hero"><div className="container"><div className="eyebrow anim a1" style={{color:'var(--copper-light)'}}><span className="eline" />Our Programs</div><h1 className="page-h1 anim a2">Training packages that fit your business.</h1><p className="page-sub anim a3">Every program is modular, measurable, and built around your team's actual workflows. Start where you are — grow from there.</p></div></section>
+      <section className="section">
+        <div className="container">
+          <div className="tier-grid">
+            {[
+              {name:"AI Essentials",time:"~2 hours",ideal:"Teams new to AI",items:["AI fundamentals & terminology","The TASK prompting framework","5 quick-win use cases","Hands-on practice with live tools","Pre/post assessment"],desc:"The fastest path from AI-curious to AI-capable. Your team leaves with practical skills they can apply the same day."},
+              {name:"AI Practitioner",time:"~4 hours",ideal:"Teams ready to go deeper",pop:true,items:["Everything in Essentials","Advanced prompt engineering","Workflow-specific AI integration","Data privacy & governance basics","ROI measurement framework","30-day action plan"],desc:"For teams that want more than awareness — this builds real working capability and embeds AI into daily operations."},
+              {name:"AI Thought Partner",time:"~6 hours + advisory",ideal:"Leadership & power users",items:["Everything in Practitioner","Strategic AI decision frameworks","Custom workflow automation","Team coaching sessions","Quarterly refresher program","Ongoing advisory retainer"],desc:"The full transformation. Your top people become AI thought partners who drive innovation across the organization."}
+            ].map((tier,i)=>
+              <Reveal key={i} delay={i*120}><div className={`tcard ${tier.pop?'tcard-pop':''}`}>{tier.pop&&<div className="tcard-badge">Most Popular</div>}<div className="tcard-name">{tier.name}</div><div className="tcard-meta">{tier.time} · {tier.ideal}</div><p className="tcard-desc">{tier.desc}</p><div className="tcard-divider" /><ul className="tcard-list">{tier.items.map((item,j)=><li key={j}><span className="tcard-check">✓</span>{item}</li>)}</ul><button className="btn btn-copper tcard-btn" onClick={()=>nav('contact')}>Get Started</button></div></Reveal>
+            )}
+          </div>
+        </div>
+      </section>
+      <section className="section section-alt">
+        <div className="container">
+          <Reveal><div className="eyebrow"><span className="eline" />How We Work</div><h2 className="sh">Simple process. Real results.</h2></Reveal>
+          <div className="proc-grid">
+            {[{num:"01",title:"Discovery",desc:"We learn your business, workflows, and team capabilities. No cookie-cutter programs."},{num:"02",title:"Design",desc:"We build a training plan mapped to your specific use cases, tools, and success metrics."},{num:"03",title:"Deliver",desc:"Interactive, hands-on training using your real scenarios. Not slides — practice."},{num:"04",title:"Measure",desc:"We track time saved, quality gains, and adoption. You get the ROI story to justify expansion."}].map((p,i)=>
+              <Reveal key={i} delay={i*100}><div className="proc-item"><div className="proc-num">{p.num}</div><h3 className="proc-title">{p.title}</h3><p className="proc-desc">{p.desc}</p></div></Reveal>
+            )}
+          </div>
+        </div>
+      </section>
+      <section className="section" style={{textAlign:'center'}}><div className="container"><Reveal><h2 className="sh" style={{maxWidth:500,margin:'0 auto 16px'}}>Not sure which program fits?</h2><p className="ssub" style={{margin:'0 auto 36px'}}>That's what the consultation is for. We'll recommend based on your team, goals, and budget.</p><button className="btn btn-copper btn-lg" onClick={()=>nav('contact')}>Let's Talk →</button></Reveal></div></section>
+    </>
+  );
+}
+
+function AboutPage({nav}){
+  return(
+    <>
+      <section className="page-hero"><div className="container"><div className="eyebrow anim a1" style={{color:'var(--copper-light)'}}><span className="eline" />About Us</div><h1 className="page-h1 anim a2">Built by operators, not academics.</h1><p className="page-sub anim a3">We've spent decades building, selling, and scaling businesses. Now we're helping SMBs capture the AI advantage before the window closes.</p></div></section>
+      <section className="section">
+        <div className="container">
+          <Reveal><div className="eyebrow"><span className="eline" />Our Story</div><h2 className="sh">Partners since the early days of telecom.</h2></Reveal>
+          <Reveal delay={100}><div className="story-block"><p>Our founding team has worked together since the late 1980s — back when cell phones were new and nobody knew what a smartphone was. We've built businesses through every technology cycle since, and we've seen the same pattern every time: the companies that invest in understanding new technology early are the ones still standing a decade later.</p><p>AI is that inflection point right now. And we believe the biggest opportunity isn't with Fortune 500 companies who have armies of data scientists — it's with the small and mid-size businesses that form the backbone of the American economy. The manufacturers, the dealerships, the real estate firms, the local professional services companies. These businesses can gain a massive competitive edge with AI, but only if they build real literacy — not just access to tools.</p><p>That's why we built {B.name}. We combine deep instructional design expertise with real business experience to deliver training that doesn't just teach — it transforms how your team thinks and works.</p></div></Reveal>
+        </div>
+      </section>
+      <section className="section section-alt">
+        <div className="container">
+          <Reveal><div className="eyebrow"><span className="eline" />The Team</div><h2 className="sh">Decades of building things that work.</h2></Reveal>
+          <div className="team-grid">
+            {[
+              {name:"Dave",role:"Co-Founder & Chief Creative / AI Officer",desc:"Instructional designer and learning architect with deep expertise in AI workflows, creative technology, and building training programs that produce measurable results. Dave designs every learning experience and ensures it meets the highest pedagogical standards.",skills:["Instructional Design","AI Workflows","Visual Design","Learning Architecture"]},
+              {name:"Jeff",role:"Co-Founder & CFO / Chief Strategy Officer",desc:"Experienced business builder with a track record of growing, investing in, and successfully exiting businesses. Jeff ensures operational discipline, financial health, and strategic focus across every engagement.",skills:["Business Strategy","Financial Management","Operations","Growth"]},
+              {name:"Mark",role:"Business Development & Marketing",desc:"Brings enterprise-level relationship skills and a grinder's work ethic to SMB outreach. Mark builds the pipeline, nurtures relationships, and ensures every prospect gets a world-class experience from first touch to engagement.",skills:["Business Development","Marketing","Relationship Building","Research"]}
+            ].map((p,i)=>
+              <Reveal key={i} delay={i*120}><div className="team-card"><div className="team-avatar">{p.name[0]}</div><h3 className="team-name">{p.name}</h3><div className="team-role">{p.role}</div><p className="team-desc">{p.desc}</p><div className="team-skills">{p.skills.map((s,j)=><span key={j} className="team-skill">{s}</span>)}</div></div></Reveal>
+            )}
+          </div>
+        </div>
+      </section>
+      <section className="section">
+        <div className="container">
+          <Reveal>
+            <div className="diff-grid">
+              <div className="diff-left"><div className="eyebrow"><span className="eline" />Why Us</div><h2 className="sh">What makes us different.</h2></div>
+              <div className="diff-right">
+                {[{title:"We're practitioners, not consultants",desc:"We use AI every day to build our own business. We teach what we practice."},{title:"We measure everything",desc:"Kirkpatrick evaluation framework is built into every engagement. You'll know what the training produced."},{title:"We build for SMBs specifically",desc:"Not scaled-down enterprise programs. Solutions designed for lean teams and real budgets."},{title:"We stay with you",desc:"AI moves fast. We keep your team current and capable with ongoing advisory and refreshers."}].map((d,i)=>
+                  <div key={i} className="diff-item"><h4 className="diff-title">{d.title}</h4><p className="diff-desc">{d.desc}</p></div>
+                )}
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+      <section className="section section-dark" style={{textAlign:'center'}}><div className="container"><Reveal><h2 className="sh" style={{color:'white',maxWidth:500,margin:'0 auto 16px'}}>Let's talk about your team.</h2><p className="ssub" style={{color:'rgba(255,255,255,0.55)',margin:'0 auto 36px'}}>Fifteen minutes is all we need to identify your biggest AI opportunity.</p><button className="btn btn-copper btn-lg" onClick={()=>nav('contact')}>Book a Consultation</button></Reveal></div></section>
+    </>
+  );
+}
+
+function ContactPage(){
+  const[form,setForm]=useState({name:'',email:'',company:'',size:'',message:''});const[sent,setSent]=useState(false);
+  const update=(k,v)=>setForm(p=>({...p,[k]:v}));
+  const handleSubmit=()=>{if(!form.name||!form.email)return;setSent(true)};
+  return(
+    <>
+      <section className="page-hero"><div className="container"><div className="eyebrow anim a1" style={{color:'var(--copper-light)'}}><span className="eline" />Get In Touch</div><h1 className="page-h1 anim a2">Let's find your AI advantage.</h1><p className="page-sub anim a3">Book a free 15-minute consultation. No pitch, no pressure — just a clear-eyed look at where AI can make the biggest impact for your business.</p></div></section>
+      <section className="section">
+        <div className="container">
+          <div className="contact-grid">
+            <Reveal className="contact-form-wrap">
+              {!sent?(
+                <div className="cform">
+                  <h3 className="cform-heading">Send us a message</h3>
+                  <div className="cfield"><label className="clabel">Your Name *</label><input className="cinput" value={form.name} onChange={e=>update('name',e.target.value)} placeholder="Jane Smith" /></div>
+                  <div className="cfield"><label className="clabel">Email *</label><input className="cinput" type="email" value={form.email} onChange={e=>update('email',e.target.value)} placeholder="jane@company.com" /></div>
+                  <div className="cfield-row"><div className="cfield"><label className="clabel">Company</label><input className="cinput" value={form.company} onChange={e=>update('company',e.target.value)} placeholder="Acme Manufacturing" /></div><div className="cfield"><label className="clabel">Team Size</label><select className="cinput" value={form.size} onChange={e=>update('size',e.target.value)}><option value="">Select</option><option>1-10</option><option>11-50</option><option>51-200</option><option>200+</option></select></div></div>
+                  <div className="cfield"><label className="clabel">What's your biggest challenge with AI right now?</label><textarea className="cinput ctextarea" value={form.message} onChange={e=>update('message',e.target.value)} placeholder="Tell us a bit about where you are and what you're hoping to achieve..." rows={4} /></div>
+                  <button className="btn btn-copper" style={{width:'100%',justifyContent:'center',marginTop:8}} onClick={handleSubmit}>Send Message</button>
+                </div>
+              ):(
+                <div className="cform csent"><div style={{fontSize:48,marginBottom:16}}>✓</div><h3 className="cform-heading">Message received!</h3><p style={{color:'var(--text-mid)',maxWidth:360}}>We'll get back to you within one business day. Looking forward to the conversation.</p></div>
+              )}
+            </Reveal>
+            <Reveal className="contact-info" delay={200}>
+              <div className="cinfo-block"><h4 className="cinfo-title">Direct Contact</h4><p className="cinfo-text">{B.email}</p><p className="cinfo-text">{B.phone}</p></div>
+              <div className="cinfo-block"><h4 className="cinfo-title">Location</h4><p className="cinfo-text">{B.location}</p><p className="cinfo-text" style={{fontSize:13,color:'var(--text-light)'}}>Serving businesses nationwide</p></div>
+              <div className="cinfo-block"><h4 className="cinfo-title">What to expect</h4><div className="cinfo-steps"><div className="cinfo-step"><span className="cinfo-dot" />We'll reply within 1 business day</div><div className="cinfo-step"><span className="cinfo-dot" />15-minute discovery call</div><div className="cinfo-step"><span className="cinfo-dot" />Custom recommendation — no obligation</div></div></div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+// MAIN APP
+function Site(){
+  const[page,setPage]=useState('home');const[scrolled,setScrolled]=useState(false);const[mobOpen,setMobOpen]=useState(false);
+  useEffect(()=>{const h=()=>setScrolled(window.scrollY>40);window.addEventListener('scroll',h,{passive:true});h();return()=>window.removeEventListener('scroll',h)},[]);
+  const nav=useCallback((p)=>{setPage(p);setMobOpen(false);window.scrollTo({top:0,behavior:'smooth'})},[]);
+  const links=[{id:'home',label:'Home'},{id:'services',label:'Services'},{id:'about',label:'About'}];
+  return(
+    <div>
+      <nav className={`nav ${scrolled?'scrolled':''}`}>
+        <div className="nav-in">
+          <div className="nav-logo" onClick={()=>nav('home')}>{B.name}<em>.</em></div>
+          <div className="nav-links">{links.map(l=><button key={l.id} className={`nl ${page===l.id?'active':''}`} onClick={()=>nav(l.id)}>{l.label}</button>)}<button className="nl cta" onClick={()=>nav('contact')}>Get Started</button></div>
+          <button className={`hamburger ${mobOpen?'open':''}`} onClick={()=>setMobOpen(!mobOpen)}><span /><span /><span /></button>
+        </div>
+        <div className={`mob-menu ${mobOpen?'open':''}`}>{links.map(l=><button key={l.id} className={`nl ${page===l.id?'active':''}`} onClick={()=>nav(l.id)}>{l.label}</button>)}<button className="nl cta" onClick={()=>nav('contact')}>Get Started</button></div>
+      </nav>
+      {page==='home'&&<HomePage nav={nav} />}
+      {page==='services'&&<ServicesPage nav={nav} />}
+      {page==='about'&&<AboutPage nav={nav} />}
+      {page==='contact'&&<ContactPage />}
+      <footer className="footer">
+        <div className="container">
+          <div className="footer-grid">
+            <div><div className="footer-brand">{B.name}<em>.</em></div><p className="footer-desc">{B.tagline}. We train SMBs to think with AI — not just use it.</p></div>
+            <div><div className="footer-heading">Pages</div>{links.map(l=><button key={l.id} className="footer-link" onClick={()=>nav(l.id)}>{l.label}</button>)}<button className="footer-link" onClick={()=>nav('contact')}>Contact</button></div>
+            <div><div className="footer-heading">Contact</div><div className="footer-link">{B.email}</div><div className="footer-link">{B.phone}</div><div className="footer-link">{B.location}</div></div>
+          </div>
+          <div className="footer-divider" />
+          <div className="footer-bottom"><span>© 2026 {B.name}. All rights reserved.</span><span>AI Literacy &amp; Training for SMBs</span></div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Site />);
+</script>
+</body>
+</html>
